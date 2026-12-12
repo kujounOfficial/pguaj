@@ -1,1 +1,39 @@
+Java.perform(function () {
+    var Tasks = Java.use("com.google.android.gms.tasks.Tasks");
+    var DefaultToken = Java.use("com.google.firebase.appcheck.internal.DefaultAppCheckToken");
 
+    function fakeToken() {
+        return DefaultToken.$new(
+            "eyJhbGciOiJSUzI1NiJ9.eyJleHAiOjQxMDI0NDQ4MDB9.ZmFrZQ",
+            4102444800000
+        );
+    }
+
+    // Provider
+    var Provider = Java.use("com.google.firebase.appcheck.playintegrity.internal.PlayIntegrityAppCheckProvider");
+    Provider.getToken.implementation = function () {
+        console.log("[*] Provider.getToken");
+        return Tasks.forResult(fakeToken());
+    };
+    try {
+        Provider.getLimitedUseToken.implementation = function () {
+            console.log("[*] Provider.getLimitedUseToken");
+            return Tasks.forResult(fakeToken());
+        };
+    } catch (e) {}
+
+    // AppCheck veřejné API
+    var AppCheck = Java.use("com.google.firebase.appcheck.AppCheck");
+    try {
+        AppCheck.getAppCheckToken.overload('boolean').implementation = function (b) {
+            console.log("[*] AppCheck.getAppCheckToken(" + b + ")");
+            return Tasks.forResult(fakeToken());
+        };
+    } catch (e) {}
+    try {
+        AppCheck.getLimitedUseAppCheckToken.implementation = function () {
+            console.log("[*] AppCheck.getLimitedUseAppCheckToken");
+            return Tasks.forResult(fakeToken());
+        };
+    } catch (e) {}
+});
